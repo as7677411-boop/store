@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأستر الملكي لدهانات الأخشاب | لوحة الإدارة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0f0c09;
+      --bg-surface: #18130f;
+      --bg-card: #211a14;
+      --bg-elevated: #2b221a;
+      --gold: #d4af37;
+      --gold-light: #f0d77c;
+      --gold-dim: rgba(212, 175, 55, 0.16);
+      --text-main: #f7f2ea;
+      --text-muted: #c2b4a3;
+      --border-gold: rgba(212, 175, 55, 0.28);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 10px;
+      --shadow-3d: 0 16px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 179, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 20%, rgba(140, 88, 39, 0.18), transparent 40%),
+        var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(15, 12, 9, 0.9);
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-emblem {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(145deg, #f3d981, #b38728 55%, #5b3c11);
+      display: grid; place-items: center; color: #16100a; font-weight: 800; font-size: 19px;
+    }
+    .brand-title { font-family: 'Amiri', serif; font-size: 21px; color: var(--gold-light); line-height: 1.15; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border-gold); background: var(--bg-elevated); color: var(--text-main);
+      padding: 9px 14px; border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .btn-gold { background: linear-gradient(135deg, #edd074, #c5962c); color: #17110a; border-color: transparent; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--danger); }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px 18px 72px; }
+    .lock-wrap {
+      max-width: 440px; margin: 48px auto; background: var(--bg-surface);
+      border: 1px solid var(--border-gold); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-3d);
+      text-align: center;
+    }
+    .lock-wrap h1 { font-family: 'Amiri', serif; font-size: 30px; color: var(--gold-light); margin-bottom: 8px; }
+    .lock-wrap p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-box { background: var(--bg-surface); border: 1px solid rgba(212,175,55,0.22); border-radius: var(--radius-md); padding: 16px; }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--gold-light); }
+    .stat-lbl { font-size: 12.5px; color: var(--text-muted); }
+
+    .panel { background: var(--bg-surface); border: 1px solid var(--border-gold); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-3d); margin-bottom: 22px; }
+    .panel h2 { font-family: 'Amiri', serif; font-size: 26px; color: var(--gold-light); margin-bottom: 6px; }
+    .lead { color: var(--text-muted); font-size: 13.5px; margin-bottom: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 700; color: var(--gold-light); }
+    .field input, .field select, .field textarea {
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.14); color: var(--text-main);
+      padding: 11px 13px; border-radius: var(--radius-sm); font-family: inherit; font-size: 14px;
+    }
+    .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-gold); margin-top: 8px; display: none; }
+    .preview-img.show { display: block; }
+
+    .works-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .admin-card {
+      background: var(--bg-card); border: 1px solid rgba(212,175,55,0.22); border-radius: var(--radius-md);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .admin-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #120d0a; }
+    .admin-card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .admin-card-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+    .toast { position: fixed; bottom: 20px; left: 20px; z-index: 120; background: #1c1610; color: var(--gold-light); border: 1px solid var(--gold); padding: 12px 16px; border-radius: 12px; font-weight: 700; font-size: 13.5px; display: none; }
+    .toast.show { display: block; }
+    @media (max-width: 820px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-emblem">أ م</div>
+        <div>
+          <div class="brand-title">لوحة إدارة الأستر الملكي</div>
+          <div class="brand-sub">تحكم كامل في معرض العملاء • صور • أسعار • واتساب وفون</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <span class="sync-pill"><span class="dot" id="syncDot"></span><span id="syncText">غير متصل</span></span>
+        <a class="btn" href="index-v3.html" target="_blank" rel="noopener">فتح موقع العملاء</a>
+        <button class="btn btn-gold" type="button" onclick="publishToCloud(true)">نشر للعملاء الآن</button>
+        <button class="btn" type="button" id="lockBtn" onclick="lockAdmin()" style="display:none;">قفل اللوحة</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="lock-wrap" id="lockScreen">
+      <h1>دخول الإدارة</h1>
+      <p>أدخل رمز المرور الإداري للتحكم في الأعمال والصور وأرقام الواتساب والفون.</p>
+      <div class="field" style="margin-bottom:14px;text-align:right;">
+        <label>رمز المرور (الافتراضي: 2026)</label>
+        <input id="pinInput" type="password" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()" />
+      </div>
+      <button class="btn btn-gold" style="width:100%;justify-content:center;" type="button" onclick="unlockAdmin()">دخول لوحة الإدارة</button>
+    </section>
+
+    <section id="adminApp" style="display:none;">
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" id="admWorksCount">0</div><div class="stat-lbl">عدد الأعمال المنشورة</div></div>
+        <div class="stat-box"><div class="stat-num" id="admWaView">201000000000</div><div class="stat-lbl">واتساب العملاء الحالي</div></div>
+        <div class="stat-box"><div class="stat-num" id="admPhoneView">01000000000</div><div class="stat-lbl">فون العملاء الحالي</div></div>
+        <div class="stat-box"><div class="stat-num" id="admUpdatedView">—</div><div class="stat-lbl">آخر نشر للسحابة</div></div>
+      </div>
+
+      <div class="panel">
+        <h2>إعدادات التواصل والربط السحابي</h2>
+        <p class="lead">أي تعديل هنا ينعكس على أزرار الواتساب والفون في موقع العملاء بعد الضغط على «نشر للعملاء الآن».</p>
+        <div class="form-grid">
+          <div class="field">
+            <label>رقم واتساب العملاء (بالكود الدولي بدون +)</label>
+            <input id="setWa" type="text" placeholder="مثال: 201012345678" />
+          </div>
+          <div class="field">
+            <label>رقم الهاتف (الفون) للاتصال المباشر</label>
+            <input id="setPhone" type="text" placeholder="مثال: 01012345678" />
+          </div>
+          <div class="field">
+            <label>JSONBin Bin ID</label>
+            <input id="setBinId" type="text" />
+          </div>
+          <div class="field">
+            <label>JSONBin X-Master-Key (للنشر والتحديث)</label>
+            <input id="setMasterKey" type="password" placeholder="الصق X-Master-Key الخاص بـ JSONBin" />
+          </div>
+          <div class="field">
+            <label>ImgBB API Key (لرفع الصور)</label>
+            <input id="setImgbbKey" type="text" />
+          </div>
+          <div class="field">
+            <label>تغيير رمز دخول الإدارة (PIN)</label>
+            <input id="setPin" type="text" placeholder="اتركه كما هو أو اكتب رمزاً جديداً" />
+          </div>
+          <div class="field full" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-gold" type="button" onclick="saveSettingsAndPublish()">حفظ الإعدادات ونشرها</button>
+            <button class="btn" type="button" onclick="pullFromCloud(true)">سحب أحدث نسخة من JSONBin</button>
+            <button class="btn" type="button" onclick="exportJsonFile()">تصدير نسخة JSON</button>
+            <label class="btn" style="cursor:pointer;">استيراد JSON <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)" /></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 id="formHeading">إضافة عمل جديد لمعرض العملاء</h2>
+        <p class="lead">ارفع صورة من جهازك عبر ImgBB أو ضع رابط صورة مباشرة، ثم احفظ وانشر.</p>
+        <div class="form-grid">
+          <input type="hidden" id="editId" />
+          <div class="field"><label>اسم العمل / النموذج</label><input id="wTitle" type="text" placeholder="مثال: غرفة نوم أستر بندقي ملكي" /></div>
+          <div class="field">
+            <label>القسم / التصنيف</label>
+            <input id="wCat" type="text" list="catSuggestions" placeholder="مثال: غرف نوم" />
+            <datalist id="catSuggestions">
+              <option value="غرف نوم"></option>
+              <option value="أبواب خشب"></option>
+              <option value="ريسبشن وصالون"></option>
+              <option value="مطابخ خشب"></option>
+              <option value="ترميم وأستر"></option>
+            </datalist>
+          </div>
+          <div class="field"><label>السعر أو نطاق التسعير</label><input id="wPrice" type="text" placeholder="مثال: يبدأ من 24,000 ج.م" /></div>
+          <div class="field"><label>رفع صورة من الجهاز (ImgBB)</label><input id="wFile" type="file" accept="image/*" onchange="uploadWorkImage(event)" /></div>
+          <div class="field full"><label>رابط الصورة المباشر</label><input id="wImg" type="url" placeholder="https://..." oninput="updatePreview(this.value)" /></div>
+          <div class="field full"><img id="wPreview" class="preview-img" alt="معاينة الصورة" /></div>
+          <div class="field full"><label>وصف التشطيب والخامات</label><textarea id="wDesc" rows="3" placeholder="اكتب نوع الخشب، درجة اللمعة، والملاحظات..."></textarea></div>
+          <div class="field full" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-gold" type="button" onclick="saveWork()">حفظ العمل في المعرض</button>
+            <button class="btn" type="button" onclick="resetWorkForm()">تفريغ النموذج</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>الأعمال الحالية في موقع العملاء</h2>
+        <p class="lead">تعديل أو حذف أي عمل يحدث القائمة محلياً فوراً، واضغط «نشر للعملاء الآن» لرفعه على السحابة.</p>
+        <div class="works-list" id="adminWorksList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORE_KEY = 'royal_oster_store_v1';
+    const AUTH_KEY = 'royal_oster_admin_auth_v1';
+    const CHANNEL_NAME = 'royal_oster_sync_v1';
+    const BIN_ID = '6b0729b3ffd5d16053ddd5e1';
+    const IMGBB_KEY = 'd6f96ee9cb30f399150d1f388e6fe3e2';
+
+    const DEFAULT_STATE = {
+      updatedAt: 0,
+      settings: {
+        whatsapp: '201000000000',
+        phone: '01000000000',
+        binId: BIN_ID,
+        masterKey: '',
+        imgbbKey: IMGBB_KEY,
+        pin: '2026'
+      },
+      works: [
+        {
+          id: 'w1',
+          title: 'غرفة نوم خشب زان أستر بندقي',
+          category: 'غرف نوم',
+          price: 'يبدأ من 24,000 ج.م',
+          image: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
+          desc: 'تشطيب أستر نصف لامع متعدد الطبقات مع إبراز عروق الزان الطبيعي.'
+        },
+        {
+          id: 'w2',
+          title: 'أبواب مدخل قشرة جوز أمريكي',
+          category: 'أبواب خشب',
+          price: 'يبدأ من 6,500 ج.م / باب',
+          image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80',
+          desc: 'معالجة حرارية وطبقة بولي يوريثان ملكية مقاومة للرطوبة.'
+        }
+      ]
+    };
+
+    let state = loadState();
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          updatedAt: Number(parsed.updatedAt || 0),
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          works: Array.isArray(parsed.works) ? parsed.works : structuredClone(DEFAULT_STATE.works)
+        };
+      } catch { return structuredClone(DEFAULT_STATE); }
+    }
+
+    function saveLocalAndBroadcast() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      if (channel) channel.postMessage({ type: 'state-updated', payload: state });
+      renderAdmin();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function setSyncStatus(mode, text) {
+      document.getElementById('syncDot').className = 'dot' + (mode === 'ok' ? ' ok' : mode === 'err' ? ' err' : '');
+      document.getElementById('syncText').textContent = text;
+    }
+
+    function unlockAdmin() {
+      const entered = (document.getElementById('pinInput').value || '').trim();
+      const expected = String(state.settings.pin || '2026');
+      if (entered !== expected) return showToast('رمز المرور غير صحيح');
+      sessionStorage.setItem(AUTH_KEY, '1');
+      showAdminApp();
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById('adminApp').style.display = 'none';
+      document.getElementById('lockBtn').style.display = 'none';
+      document.getElementById('lockScreen').style.display = 'block';
+    }
+
+    function showAdminApp() {
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('adminApp').style.display = 'block';
+      document.getElementById('lockBtn').style.display = 'inline-flex';
+      fillSettingsForm();
+      renderAdmin();
+      pullFromCloud(false);
+    }
+
+    function fillSettingsForm() {
+      document.getElementById('setWa').value = state.settings.whatsapp || '';
+      document.getElementById('setPhone').value = state.settings.phone || '';
+      document.getElementById('setBinId').value = state.settings.binId || BIN_ID;
+      document.getElementById('setMasterKey').value = state.settings.masterKey || '';
+      document.getElementById('setImgbbKey').value = state.settings.imgbbKey || IMGBB_KEY;
+      document.getElementById('setPin').value = state.settings.pin || '2026';
+    }
+
+    function readSettingsFromForm() {
+      state.settings = {
+        whatsapp: (document.getElementById('setWa').value || '').trim(),
+        phone: (document.getElementById('setPhone').value || '').trim(),
+        binId: (document.getElementById('setBinId').value || BIN_ID).trim(),
+        masterKey: (document.getElementById('setMasterKey').value || '').trim(),
+        imgbbKey: (document.getElementById('setImgbbKey').value || IMGBB_KEY).trim(),
+        pin: (document.getElementById('setPin').value || '2026').trim()
+      };
+    }
+
+    async function saveSettingsAndPublish() {
+      readSettingsFromForm();
+      state.updatedAt = Date.now();
+      saveLocalAndBroadcast();
+      await publishToCloud(true);
+    }
+
+    async function pullFromCloud(notify = false) {
+      const binId = (state.settings.binId || BIN_ID).trim();
+      const headers = { 'X-Bin-Meta': 'false' };
+      if (state.settings.masterKey) headers['X-Master-Key'] = state.settings.masterKey;
+      setSyncStatus('wait', 'جاري السحب...');
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const rec = data.record || data;
+        if (rec && Array.isArray(rec.works)) {
+          const keepKey = state.settings.masterKey;
+          state = {
+            updatedAt: Number(rec.updatedAt || state.updatedAt || 0),
+            settings: { ...state.settings, ...(rec.settings || {}), masterKey: keepKey || (rec.settings?.masterKey || '') },
+            works: rec.works
+          };
+          fillSettingsForm();
+          saveLocalAndBroadcast();
+          setSyncStatus('ok', 'متصل بـ JSONBin');
+          if (notify) showToast('تم سحب أحدث نسخة من السحابة');
+        }
+      } catch (e) {
+        setSyncStatus('err', 'خطأ سحابة (' + e.message + ')');
+        if (notify) showToast('تعذر السحب: ' + e.message);
+      }
+    }
+
+    async function publishToCloud(notify = false) {
+      readSettingsFromForm();
+      const binId = (state.settings.binId || BIN_ID).trim();
+      const key = (state.settings.masterKey || '').trim();
+      state.updatedAt = Date.now();
+      saveLocalAndBroadcast();
+      if (!key) {
+        setSyncStatus('err', 'أدخل X-Master-Key');
+        return showToast('تم الحفظ محلياً، أضف X-Master-Key للنشر على JSONBin');
+      }
+      setSyncStatus('wait', 'جاري النشر...');
+      const payloadToSync = {
+        updatedAt: state.updatedAt,
+        settings: {
+          whatsapp: state.settings.whatsapp,
+          phone: state.settings.phone,
+          binId: state.settings.binId,
+          imgbbKey: state.settings.imgbbKey
+        },
+        works: state.works
+      };
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': key
+          },
+          body: JSON.stringify(payloadToSync)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('ok', 'منشور ومتصل');
+        if (notify) showToast('تم النشر لموقع العملاء بنجاح!');
+      } catch (e) {
+        setSyncStatus('err', 'فشل النشر (' + e.message + ')');
+        if (notify) showToast('تعذر النشر: ' + e.message);
+      }
+    }
+
+    async function uploadWorkImage(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const key = (document.getElementById('setImgbbKey').value || state.settings.imgbbKey || IMGBB_KEY).trim();
+      showToast('جاري رفع الصورة إلى ImgBB...');
+      try {
+        const fd = new FormData(); fd.append('image', file);
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(key)}`, { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!res.ok || !json.success) throw new Error(json.error?.message || 'فشل الرفع');
+        const url = json.data.display_url || json.data.url;
+        document.getElementById('wImg').value = url;
+        updatePreview(url);
+        showToast('تم رفع الصورة بنجاح');
+      } catch (e) {
+        showToast('فشل رفع الصورة: ' + e.message);
+      }
+    }
+
+    function updatePreview(url) {
+      const img = document.getElementById('wPreview');
+      if (url && /^https?:\/\//i.test(url.trim())) {
+        img.src = url.trim();
+        img.classList.add('show');
+      } else {
+        img.classList.remove('show');
+      }
+    }
+
+    function saveWork() {
+      const title = document.getElementById('wTitle').value.trim();
+      const category = document.getElementById('wCat').value.trim() || 'أستر ملكي';
+      const price = document.getElementById('wPrice').value.trim() || 'حسب المعاينة';
+      const image = document.getElementById('wImg').value.trim();
+      const desc = document.getElementById('wDesc').value.trim();
+      if (!title) return showToast('اكتب اسم العمل أولاً');
+      if (!image) return showToast('ارفع صورة أو ضع رابط صورة');
+
+      const editId = document.getElementById('editId').value.trim();
+      if (editId) {
+        state.works = state.works.map(w => w.id === editId ? { ...w, title, category, price, image, desc } : w);
+        showToast('تم تحديث العمل');
+      } else {
+        state.works.unshift({ id: 'w_' + Date.now(), title, category, price, image, desc });
+        showToast('تمت إضافة العمل');
+      }
+      state.updatedAt = Date.now();
+      saveLocalAndBroadcast();
+      resetWorkForm();
+    }
+
+    function editWork(id) {
+      const w = state.works.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('editId').value = w.id;
+      document.getElementById('wTitle').value = w.title || '';
+      document.getElementById('wCat').value = w.category || '';
+      document.getElementById('wPrice').value = w.price || '';
+      document.getElementById('wImg').value = w.image || '';
+      document.getElementById('wDesc').value = w.desc || '';
+      document.getElementById('formHeading').textContent = 'تعديل عمل في المعرض';
+      updatePreview(w.image);
+      window.scrollTo({ top: 260, behavior: 'smooth' });
+    }
+
+    function deleteWork(id) {
+      if (!confirm('حذف هذا العمل من المعرض؟')) return;
+      state.works = state.works.filter(w => w.id !== id);
+      state.updatedAt = Date.now();
+      saveLocalAndBroadcast();
+      showToast('تم حذف العمل');
+    }
+
+    function resetWorkForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('wTitle').value = '';
+      document.getElementById('wCat').value = '';
+      document.getElementById('wPrice').value = '';
+      document.getElementById('wFile').value = '';
+      document.getElementById('wImg').value = '';
+      document.getElementById('wDesc').value = '';
+      document.getElementById('formHeading').textContent = 'إضافة عمل جديد لمعرض العملاء';
+      updatePreview('');
+    }
+
+    function exportJsonFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'royal-oster-backup.json';
+      a.click();
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.works)) throw new Error('ملف غير صالح');
+          state = {
+            updatedAt: Date.now(),
+            settings: { ...state.settings, ...(parsed.settings || {}) },
+            works: parsed.works
+          };
+          fillSettingsForm();
+          saveLocalAndBroadcast();
+          showToast('تم استيراد النسخة الاحتياطية');
+        } catch (e) { showToast('خطأ في الاستيراد: ' + e.message); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAdmin() {
+      document.getElementById('admWorksCount').textContent = state.works.length;
+      document.getElementById('admWaView').textContent = state.settings.whatsapp || '—';
+      document.getElementById('admPhoneView').textContent = state.settings.phone || '—';
+      document.getElementById('admUpdatedView').textContent = state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString('ar-EG') : '—';
+      const list = document.getElementById('adminWorksList');
+      if (!state.works.length) {
+        list.innerHTML = '<p style="color:var(--text-muted);">لا توجد أعمال بعد. أضف أول عمل من النموذج بالأعلى.</p>';
+        return;
+      }
+      list.innerHTML = state.works.map(w => `
+        <article class="admin-card">
+          <img src="${esc(w.image)}" alt="${esc(w.title)}" />
+          <div class="admin-card-body">
+            <strong>${esc(w.title)}</strong>
+            <div style="font-size:12.5px;color:var(--gold-light);">${esc(w.category || '')} • ${esc(w.price || '')}</div>
+            <p style="font-size:13px;color:var(--text-muted);flex:1;">${esc(w.desc || '')}</p>
+            <div class="admin-card-actions">
+              <button class="btn" type="button" onclick="editWork('${esc(w.id)}')">تعديل</button>
+              <button class="btn btn-danger" type="button" onclick="deleteWork('${esc(w.id)}')">حذف</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    if (sessionStorage.getItem(AUTH_KEY) === '1') showAdminApp();
+  </script>
+</body>
+</html>
